@@ -80,8 +80,8 @@ interface CreateCandidateResponse extends OrganizingResume {
   id: string;
   recruiter_id: string;
   position_id: string;
-  resume_id: string;
   position: Position;
+  score: GetScoreResponse;
 }
 
 interface GetOrganizedResumeResponse extends OrganizingResume {}

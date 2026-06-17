@@ -1,17 +1,17 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
 export const useButtonStore = defineStore("buttonStore", () => {
-  const resumeButtonStatus = ref<
-    Record<string, Record<string, string | boolean>>
-  >({});
+  const buttonStatus = ref<Record<string, Record<string, string | boolean>>>(
+    {},
+  );
 
-  const updateResumeButtons = (
-    resume_id: string,
+  const updateButtons = (
+    key: string,
     name: string,
     isDisabled: boolean,
   ): void => {
-    resumeButtonStatus.value[resume_id] = { name, isDisabled };
+    buttonStatus.value[key] = { name, isDisabled };
   };
 
-  return { resumeButtonStatus, updateResumeButtons };
+  return { buttonStatus, updateButtons };
 });

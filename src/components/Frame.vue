@@ -79,6 +79,7 @@
     background: rgba(255, 255, 255, 0.65);
     backdrop-filter: blur(18px);
     border-bottom: 1px solid rgba(120, 190, 255, 0.2);
+    flex-shrink: 0
   }
 
   .logo {
@@ -120,6 +121,7 @@
     border-right: 1px solid rgba(120, 190, 255, 0.25);
     display: flex;
     flex-direction: column;
+    flex-shrink: 0
   }
 
   .menu {

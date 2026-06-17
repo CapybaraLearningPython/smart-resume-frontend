@@ -12,13 +12,13 @@
         </div>
 
         <el-button class="parse-btn" @click="onParseClick(resume.id)"
-          :disabled="Boolean(buttonStore.resumeButtonStatus[resume.id]?.isDisabled)">{{
-            buttonStore.resumeButtonStatus[resume.id]?.name
+          :disabled="Boolean(buttonStore.buttonStatus[resume.id]?.isDisabled)">{{
+            buttonStore.buttonStatus[resume.id]?.name
           }}</el-button>
       </div>
     </div>
     <div class="list" v-else>
-      <div class="empty">暂无简历</div>
+      <div class="empty">暂无简历，上传简历并解析后可创建候选人</div>
     </div>
 
     <el-upload :auto-upload="true" :show-file-list="false" :http-request="onUploadResume">
@@ -62,6 +62,9 @@
 
         <div class="row">
           <div class="label">教育背景</div>
+          <el-select v-model="form.resume_data.education_background" placeholder="请选择职位">
+            <el-option v-for="d in ['大专', '学士', '硕士', '博士']" :label="d" :value="d" />
+          </el-select>
           <el-input v-model="(form.resume_data.education_background as string | null)" />
         </div>
       </div>
@@ -209,8 +212,8 @@
 
   const onParseClick = async (resume_id: string) => {
     current_resume_id.value = resume_id
-    if (buttonStore.resumeButtonStatus[resume_id]?.name == "智能解析") {
-      buttonStore.updateResumeButtons(resume_id, "解析中", true)
+    if (buttonStore.buttonStatus[resume_id]?.name == "智能解析") {
+      buttonStore.updateButtons(resume_id, "解析中", true)
       await candidateRequest.parseResume({ resume_id })
       let isParsed = false
       const timer = setInterval(async () => {
@@ -219,7 +222,7 @@
           if (poll_parsed_response.result != "pending") {
             isParsed = true
             parsed_resume.value = poll_parsed_response as interfaces.GetParsedResumeResponse
-            buttonStore.updateResumeButtons(resume_id, "整理中", true)
+            buttonStore.updateButtons(resume_id, "整理中", true)
             await candidateRequest.organizeResume({ "raw_resume": parsed_resume.value.result!, "resume_id": resume_id })
           }
           return
@@ -227,13 +230,13 @@
         const poll_organized_response = await candidateRequest.getOrganizedResume(resume_id)
         if (!("result" in poll_organized_response)) {
           organized_resume.value = poll_organized_response
-          buttonStore.updateResumeButtons(resume_id, "创建候选人", false)
+          buttonStore.updateButtons(resume_id, "创建候选人", false)
           clearInterval(timer)
         }
       }, 2000);
     }
 
-    if (buttonStore.resumeButtonStatus[resume_id]?.name == "创建候选人") {
+    if (buttonStore.buttonStatus[resume_id]?.name == "创建候选人") {
       dialogVisible.value = true
       getOrganizedResult(organized_resume.value, resume_id)
     }
@@ -262,8 +265,8 @@
     resumes.value = response
     if (response.resumes) {
       for (const resume of response.resumes) {
-        if (!(resume.id in buttonStore.resumeButtonStatus)) {
-          buttonStore.updateResumeButtons(resume.id, "智能解析", false)
+        if (!(resume.id in buttonStore.buttonStatus)) {
+          buttonStore.updateButtons(resume.id, "智能解析", false)
         }
       }
     }

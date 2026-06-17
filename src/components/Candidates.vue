@@ -2,39 +2,44 @@
     <div class="card">
         <div class="card-title">候选人列表</div>
 
-        <div class="list">
-            <div v-for="item in candidates" :key="item.id" class="item">
+        <div class="list" v-if="candidateData.candidates?.length">
+            <div v-for="item in candidateData.candidates" :key="item.id" class="item">
                 <div class="info">
                     <div class="top-line">
                         <div class="name">{{ item.name }}</div>
                         <div class="meta">
-                            {{ item.position }} · {{ item.email }}
+                            {{ item.position.title }} · {{ item.email }}
                         </div>
                     </div>
 
                     <div class="score">
                         <span class="label">综合得分</span>
-                        <span class="value">{{ item.score }}</span>
+                        <span class="value">{{ item.score?.overall_score ?? "暂无" }}</span>
                         <span class="info-icon" @click="openDialog(item)">i</span>
 
                         <div class="tooltip">
-                            <div>工作经验匹配度：{{ item.detail.exp }}</div>
-                            <div>技术技能匹配度：{{ item.detail.skill }}</div>
-                            <div>软技能潜力：{{ item.detail.soft }}</div>
-                            <div>教育背景：{{ item.detail.edu }}</div>
-                            <div>项目经验匹配度：{{ item.detail.project }}</div>
+                            <div>工作经验匹配度：{{ item.score?.work_experience_score ?? "暂无" }}</div>
+                            <div>技术技能匹配度：{{ item.score?.technical_skills_score ?? "暂无" }}</div>
+                            <div>软技能潜力：{{ item.score?.soft_skills_score ?? "暂无" }}</div>
+                            <div>教育背景：{{ item.score?.education_background_score ?? "暂无" }}</div>
+                            <div>项目经验匹配度：{{ item.score?.project_experience_score ?? "暂无" }}</div>
 
                             <div class="split"></div>
 
-                            <div class="hover">总结：{{ item.summary }}</div>
-                            <div class="hover">优势：{{ item.advantage }}</div>
-                            <div class="hover">劣势：{{ item.weakness }}</div>
+                            <div class="hover">总结：{{ item.score?.summary ?? "暂无" }}</div>
+                            <div class="hover">优势：{{ item.score?.strengths ?? "暂无" }}</div>
+                            <div class="hover">劣势：{{ item.score?.weaknesses ?? "暂无" }}</div>
                         </div>
                     </div>
                 </div>
 
-                <button class="ai-btn">AI评分</button>
+                <el-button :disabled="buttonStore.buttonStatus[item.id]?.isDisabled" class="ai-btn"
+                    @click="onAIScoreClick(item)"> {{ buttonStore.buttonStatus[item.id]?.name
+                    }}</el-button>
             </div>
+        </div>
+        <div class="list" v-else>
+            <div class="empty">暂无候选人，请先前往简历解析页面并创建候选人</div>
         </div>
     </div>
     <el-dialog v-model="dialogVisible" title="候选人评分详情" width="560px" append-to-body style="border-radius: 12px;">
@@ -42,32 +47,32 @@
 
             <div class="header">
                 <div class="name">{{ currentItem.name }}</div>
-                <div class="meta">{{ currentItem.position }}</div>
-                <div class="score">综合得分 {{ currentItem.score }}</div>
+                <div class="meta">{{ currentItem.position.title }}</div>
+                <div class="score">综合得分 {{ currentItem.score?.overall_score ?? "暂无" }}</div>
             </div>
 
             <div class="divider"></div>
 
             <div class="grid">
-                <div class="item">
-                    <div class="k">经验</div>
-                    <div class="v">{{ currentItem.detail.exp }}</div>
+                <div class="grid-item">
+                    <div class="k">工作经验得分</div>
+                    <div class="v">{{ currentItem.score?.work_experience_score ?? "暂无" }}</div>
                 </div>
-                <div class="item">
-                    <div class="k">技术</div>
-                    <div class="v">{{ currentItem.detail.skill }}</div>
+                <div class="grid-item">
+                    <div class="k">技术实力得分</div>
+                    <div class="v">{{ currentItem.score?.technical_skills_score ?? "暂无" }}</div>
                 </div>
-                <div class="item">
-                    <div class="k">软技能</div>
-                    <div class="v">{{ currentItem.detail.soft }}</div>
+                <div class="grid-item">
+                    <div class="k">软实力得分</div>
+                    <div class="v">{{ currentItem.score?.soft_skills_score ?? "暂无" }}</div>
                 </div>
-                <div class="item">
-                    <div class="k">教育</div>
-                    <div class="v">{{ currentItem.detail.edu }}</div>
+                <div class="grid-item">
+                    <div class="k">教育背景得分</div>
+                    <div class="v">{{ currentItem.score?.education_background_score ?? "暂无" }}</div>
                 </div>
-                <div class="item">
-                    <div class="k">项目</div>
-                    <div class="v">{{ currentItem.detail.project }}</div>
+                <div class="grid-item">
+                    <div class="k">项目经验得分</div>
+                    <div class="v">{{ currentItem.score?.project_experience_score ?? "暂无" }}</div>
                 </div>
             </div>
 
@@ -75,71 +80,92 @@
 
             <div class="section">
                 <div class="title">总结</div>
-                <div class="text">{{ currentItem.summary }}</div>
+                <div class="text">{{ currentItem.score?.summary ?? "暂无" }}</div>
             </div>
 
             <div class="section">
                 <div class="title">优势</div>
-                <div class="text">{{ currentItem.advantage }}</div>
+                <div class="text">{{ currentItem.score?.strengths ?? "暂无" }}</div>
             </div>
 
             <div class="section">
                 <div class="title">劣势</div>
-                <div class="text">{{ currentItem.weakness }}</div>
+                <div class="text">{{ currentItem.score?.weaknesses ?? "暂无" }}</div>
             </div>
+
+            <div class="section">
+                <div class="title"> 原始候选人数据 </div>
+                <div class="text" v-for="[k, v] in Object.entries(candidateKeys)" :key="k">{{ v }}：{{ currentItem[k as
+                    keyof interfaces.CreateCandidateResponse] ??
+                    "暂无" }}
+                    <br><br>
+                </div>
+            </div>
+
 
         </div>
     </el-dialog>
 </template>
 
-<script setup>
-    import { ref } from "vue"
+<script setup lang="ts">
+    import { ref, onMounted } from "vue"
+    import candidateRequest from "@/request/candidateRequest"
+    import * as interfaces from "@/request/interfaces/candidateInterfaces"
+    import { useButtonStore } from "@/stores/buttonStore"
 
-    const currentItem = ref(null)
+    const candidateKeys: Partial<Record<(keyof interfaces.CreateCandidateResponse), string>> = {
+        "name": "姓名",
+        "gender": "性别",
+        "birthday": "生日",
+        "email": "邮箱",
+        "tel": "电话",
+        "work_experience": "工作经历",
+        "project_experience": "项目经历",
+        "skills": "拥有技能",
+        "self_evaluation": "自我评价",
+        "other_information": "其他信息",
+        "education_background": "教育背景",
+    }
+    const buttonStore = useButtonStore()
+    const currentItem = ref<interfaces.CreateCandidateResponse>()
 
-    const openDialog = (item) => {
+    const openDialog = (item: interfaces.CreateCandidateResponse) => {
         currentItem.value = item
         dialogVisible.value = true
     }
 
     const dialogVisible = ref(false)
 
-    const candidates = ref([
-        {
-            id: 1,
-            name: "张三",
-            email: "zhangsan@gmail.com",
-            position: "Java后端工程师",
-            score: 86,
-            detail: {
-                exp: 88,
-                skill: 90,
-                soft: 80,
-                edu: 85,
-                project: 84
-            },
-            summary: "具备扎实后端基础，技术栈完整，学习能力强，项目经验丰富，业务复杂度经验不足，具备扎实后端基础，技术栈完整，学习能力强，项目经验丰富，业务复杂度经验不足,具备扎实后端基础，技术栈完整，学习能力强，项目经验丰富，业务复杂度经验不足，具备扎实后端基础，技术栈完整，学习能力强，项目经验丰富，业务复杂度经验不足",
-            advantage: "具备扎实后端基础，技术栈完整，学习能力强，项目经验丰富，业务复杂度经验不足，具备扎实后端基础，技术栈完整，学习能力强，项目经验丰富，业务复杂度经验不足",
-            weakness: "具备扎实后端基础，技术栈完整，学习能力强，项目经验丰富，业务复杂度经验不足，具备扎实后端基础，技术栈完整，学习能力强，项目经验丰富，业务复杂度经验不足"
-        },
-        {
-            id: 2,
-            name: "李四",
-            email: "lisi@qq.com",
-            position: "前端工程师",
-            score: 79,
-            detail: {
-                exp: 75,
-                skill: 82,
-                soft: 78,
-                edu: 80,
-                project: 77
-            },
-            summary: "具备扎实后端基础，技术栈完整，学习能力强，项目经验丰富，业务复杂度经验不足",
-            advantage: "具备扎实后端基础，技术栈完整，学习能力强，项目经验丰富，业务复杂度经验不足",
-            weakness: "具备扎实后端基础，技术栈完整，学习能力强，项目经验丰富，业务复杂度经验不足"
+    const candidateData = ref<interfaces.GetCandidateListResponse>({ "candidates": [] })
+
+    onMounted(async () => {
+        candidateData.value = await candidateRequest.getCandidateList()
+        for (const candidate of candidateData.value.candidates ?? []) {
+            if (!(candidate.id in buttonStore.buttonStatus)) {
+                buttonStore.updateButtons(candidate.id, "AI评分", false)
+            }
+            const poll_score_response = await candidateRequest.getScore(candidate.id)
+            if (!("result" in poll_score_response)) {
+                candidate.score = poll_score_response
+                buttonStore.updateButtons(candidate.id, "评分完成", true)
+            }
         }
-    ])
+    })
+
+    const onAIScoreClick = async (candidate: interfaces.CreateCandidateResponse) => {
+        await candidateRequest.handleApplicationWithAI({ "candidate_id": candidate.id })
+        buttonStore.updateButtons(candidate.id, "评分中", true)
+        const timer = setInterval(async () => {
+            const poll_score_response = await candidateRequest.getScore(candidate.id)
+            console.log(poll_score_response)
+            if (!("result" in poll_score_response)) {
+                candidate.score = poll_score_response
+                buttonStore.updateButtons(candidate.id, "评分完成", true)
+                clearInterval(timer)
+            }
+        }, 2000);
+    }
+
 </script>
 
 <style scoped>
@@ -192,6 +218,7 @@
         font-size: 14px;
         font-weight: 500;
         color: #0b4f7a;
+        flex-shrink: 0
     }
 
     .meta {
@@ -361,7 +388,7 @@
         gap: 10px;
     }
 
-    .item {
+    .grid-item {
         background: rgba(75, 182, 255, 0.06);
         border: 1px solid rgba(120, 190, 255, 0.18);
         border-radius: 12px;
@@ -394,6 +421,14 @@
         font-size: 13px;
         color: #0b4f7a;
         line-height: 1.6;
+    }
+
+    .empty {
+        width: 100%;
+        padding: 40px 0;
+        text-align: center;
+        color: #999;
+        font-size: 14px;
     }
 
 </style>

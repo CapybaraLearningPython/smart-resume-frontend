@@ -62,14 +62,14 @@ const handleApplicationWithAI = async (
 const getScore = async (
   candidate_id: string,
 ): Promise<interfaces.GetScoreResponse | GeneralResponse> => {
-  const path = `/get_score/${candidate_id}`;
+  const path = `/candidate/get_score/${candidate_id}`;
   return await base.get(path);
 };
 
 const getInterview = async (
   candidate_id: string,
 ): Promise<interfaces.GetInterviewResponse | GeneralResponse> => {
-  const path = `/get_interview/${candidate_id}`;
+  const path = `/candidate/get_interview/${candidate_id}`;
   return await base.get(path);
 };
 
