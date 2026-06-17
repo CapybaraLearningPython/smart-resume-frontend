@@ -1,5 +1,6 @@
 import axios from "axios";
 import type { AxiosInstance } from "axios";
+import { ElMessage } from "element-plus";
 
 class BaseRequestClient {
   private client: AxiosInstance;
@@ -14,7 +15,10 @@ class BaseRequestClient {
 
   private initInterceptors(): void {
     this.client.interceptors.request.use((config) => {
-      const access_token: string | null = localStorage.getItem("access_token");
+      let access_token: string | null = localStorage.getItem("ACCESS_TOKEN");
+      if (access_token) {
+        access_token = JSON.parse(access_token);
+      }
       config.headers.Authorization = `Bearer ${access_token}`;
       return config;
     });
@@ -25,6 +29,7 @@ class BaseRequestClient {
       const response = await this.client.get(path, { params });
       return response.data;
     } catch (err) {
+      ElMessage.error("内部错误！");
       throw err;
     }
   }
@@ -34,6 +39,7 @@ class BaseRequestClient {
       const response = await this.client.post(path, data);
       return response.data;
     } catch (err) {
+      ElMessage.error("内部错误！");
       throw err;
     }
   }
@@ -43,6 +49,7 @@ class BaseRequestClient {
       const response = await this.client.put(path, data);
       return response.data;
     } catch (err) {
+      ElMessage.error("内部错误！");
       throw err;
     }
   }
@@ -52,6 +59,7 @@ class BaseRequestClient {
       const response = await this.client.patch(path, data);
       return response.data;
     } catch (err) {
+      ElMessage.error("内部错误！");
       throw err;
     }
   }
@@ -61,6 +69,7 @@ class BaseRequestClient {
       path = `${path}/${id}`;
       await this.client.delete(path);
     } catch (err) {
+      ElMessage.error("内部错误！");
       throw err;
     }
   }

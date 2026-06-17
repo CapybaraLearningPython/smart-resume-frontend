@@ -5,7 +5,7 @@ import type { Position } from "./positionInterfaces";
 interface OrganizingResume {
   name: string;
   gender: string;
-  birthday: Date | null;
+  birthday: string | null;
   email: string;
   tel: string | null;
   work_experience: Record<string, any>[] | null;
@@ -13,6 +13,20 @@ interface OrganizingResume {
   skills: Record<string, any>[] | null;
   self_evaluation: string | null;
   other_information: string | null;
+  education_background: string;
+}
+
+interface FormOrganizedResume {
+  name: string;
+  gender: string;
+  birthday: string | null;
+  email: string;
+  tel: string | null;
+  work_experience: string[] | Record<string, any>[] | null;
+  project_experience: string[] | Record<string, any>[] | null;
+  skills: string[] | Record<string, any>[] | null;
+  self_evaluation: string | Record<string, any>[] | null;
+  other_information: string | Record<string, any>[] | null;
   education_background: string;
 }
 
@@ -36,7 +50,7 @@ interface ParseResumeRequest {
 interface CreateCandidateRequest {
   position_id: string;
   resume_id: string;
-  resume_data: OrganizingResume;
+  resume_data: FormOrganizedResume;
 }
 
 interface OrganizeResumeRequest {
@@ -50,12 +64,16 @@ interface HandleApplicationRequest {
 
 //////////////////////////////////// Responses ////////////////////////////////////
 interface SaveResumeResponse {
-  file_path: string;
+  id: string;
   uploader: StaffMember;
 }
 
 interface ParseResumeResponse {
   task_id: string;
+}
+
+interface GetResumeListResponse {
+  resumes: SaveResumeResponse[] | null;
 }
 
 interface CreateCandidateResponse extends OrganizingResume {
@@ -69,7 +87,7 @@ interface CreateCandidateResponse extends OrganizingResume {
 interface GetOrganizedResumeResponse extends OrganizingResume {}
 
 interface GetCandidateListResponse {
-  candidates: CreateCandidateResponse[];
+  candidates: CreateCandidateResponse[] | null;
 }
 
 interface GetScoreResponse extends ScoringOutput {
@@ -78,7 +96,7 @@ interface GetScoreResponse extends ScoringOutput {
 
 interface GetInterviewResponse {
   id: string;
-  scheduled_at: Date;
+  scheduled_at: string;
   numbererviewer_id: string;
   feedback: string | null;
   result: string | null;
@@ -92,6 +110,8 @@ interface GetParsedResumeResponse {
 }
 
 export type {
+  GetResumeListResponse,
+  OrganizingResume,
   ParseResumeRequest,
   CreateCandidateRequest,
   OrganizeResumeRequest,

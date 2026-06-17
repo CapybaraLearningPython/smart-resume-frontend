@@ -3,10 +3,10 @@ import type * as interfaces from "./interfaces/candidateInterfaces";
 import type { GeneralResponse } from "./interfaces/generalResponseInterface";
 
 const uploadResume = async (
-  file: File,
+  file: FormData,
 ): Promise<interfaces.SaveResumeResponse> => {
   const path = "/candidate/upload_resume";
-  return await base.post(path, { file });
+  return await base.post(path, file);
 };
 
 const parseResume = async (
@@ -17,9 +17,9 @@ const parseResume = async (
 };
 
 const getParsedResume = async (
-  task_id: string,
+  resume_id: string,
 ): Promise<interfaces.GetParsedResumeResponse | GeneralResponse> => {
-  const path = `/candidate/get_parsed_resume/${task_id}`;
+  const path = `/candidate/get_parsed_resume/${resume_id}`;
   return await base.get(path);
 };
 
@@ -73,7 +73,16 @@ const getInterview = async (
   return await base.get(path);
 };
 
+const getResuemeList = async (
+  page: number = 1,
+  size: number = 10,
+): Promise<interfaces.GetResumeListResponse> => {
+  const path = `/candidate/resume_list?page=${page}&size=${size}`;
+  return await base.get(path);
+};
+
 export default {
+  getResuemeList,
   uploadResume,
   parseResume,
   getParsedResume,

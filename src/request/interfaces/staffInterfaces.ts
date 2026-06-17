@@ -13,7 +13,7 @@ interface StaffMember {
   status: string;
   is_superuser: boolean;
   is_hr: boolean;
-  created_at: Date;
+  created_at: string;
 }
 
 export type { StaffMember };
