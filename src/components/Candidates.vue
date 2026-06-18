@@ -38,9 +38,7 @@
                     }}</el-button>
             </div>
         </div>
-        <div class="list" v-else>
-            <div class="empty">暂无候选人，请先前往简历解析页面并创建候选人</div>
-        </div>
+        <div v-else class="empty">暂无候选人，请先前往简历解析页面并创建候选人</div>
     </div>
     <el-dialog v-model="dialogVisible" title="候选人评分详情" width="560px" append-to-body style="border-radius: 12px;">
         <div v-if="currentItem" class="dialog">
@@ -171,21 +169,26 @@
 <style scoped>
     .card {
         width: 100%;
+        height: 100%;
         background: rgba(255, 255, 255, 0.75);
         backdrop-filter: blur(20px);
         border: 1px solid rgba(120, 190, 255, 0.25);
-        border-radius: 16px;
+        border-radius: 12px;
         padding: 22px;
+        display: flex;
+        flex-direction: column;
     }
 
     .card-title {
         font-size: 15px;
         font-weight: 500;
         color: #0b4f7a;
-        margin-bottom: 16px;
+        margin-bottom: 12px;
     }
 
     .list {
+        flex: 1;
+        overflow-y: auto;
         display: flex;
         flex-direction: column;
         gap: 12px;
@@ -424,9 +427,12 @@
     }
 
     .empty {
+        display: flex;
         width: 100%;
+        height: 100%;
         padding: 40px 0;
-        text-align: center;
+        align-items: center;
+        justify-content: center;
         color: #999;
         font-size: 14px;
     }

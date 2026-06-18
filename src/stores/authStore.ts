@@ -1,4 +1,4 @@
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { defineStore } from "pinia";
 import type { StaffMember } from "@/request/interfaces/staffInterfaces";
 
@@ -7,50 +7,43 @@ const ACCESS_TOKEN_KEY = "ACCESS_TOKEN";
 const REFRESH_TOKEN_KEY = "REFRESH_TOKEN";
 
 export const useAuthStore = defineStore("authStore", () => {
-  const user = computed(() => {
-    let userStored = localStorage.getItem(USER_KEY);
-    if (userStored) {
-      return JSON.parse(userStored!);
-    } else {
-      return null;
-    }
-  });
+  const user = ref<null | StaffMember>(
+    localStorage.getItem(USER_KEY)
+      ? JSON.parse(localStorage.getItem(USER_KEY)!)
+      : null,
+  );
 
-  const accessToken = computed(() => {
-    let accessTokenStored = localStorage.getItem(ACCESS_TOKEN_KEY);
-    if (accessTokenStored) {
-      return JSON.parse(accessTokenStored!);
-    } else {
-      return null;
-    }
-  });
+  const accessToken = ref<null | string>(
+    localStorage.getItem(ACCESS_TOKEN_KEY),
+  );
 
-  const refreshToken = computed(() => {
-    let refreshTokenStored = localStorage.getItem(REFRESH_TOKEN_KEY);
-    if (refreshToken) {
-      return JSON.parse(refreshTokenStored!);
-    } else {
-      return null;
-    }
-  });
+  const refreshToken = ref<null | string>(
+    localStorage.getItem(REFRESH_TOKEN_KEY),
+  );
 
   const isAuthenticated = computed(() => {
-    return !!localStorage.getItem(ACCESS_TOKEN_KEY);
+    return !!accessToken.value;
   });
 
   const setUser = (user_: StaffMember) => {
+    user.value = user_;
     localStorage.setItem(USER_KEY, JSON.stringify(user_));
   };
 
   const setAccessToken = (token: string) => {
+    accessToken.value = token;
     localStorage.setItem(ACCESS_TOKEN_KEY, token);
   };
 
   const setRefreshToken = (token: string) => {
+    refreshToken.value = token;
     localStorage.setItem(REFRESH_TOKEN_KEY, token);
   };
 
   const clear = () => {
+    user.value = null;
+    accessToken.value = null;
+    refreshToken.value = null;
     localStorage.removeItem(USER_KEY);
     localStorage.removeItem(ACCESS_TOKEN_KEY);
     localStorage.removeItem(REFRESH_TOKEN_KEY);

@@ -6,8 +6,11 @@
       <div class="logo">Smart CV</div>
 
       <div class="user">
-        <div class="avatar"></div>
+        <div class="avatar">
+          <img src="https://cdn-icons-png.flaticon.com/512/9187/9187532.png" />
+        </div>
         <div class="name">{{ user.name }}</div>
+        <el-button class="logout-btn" @click="onLogoutClick">登出</el-button>
       </div>
     </div>
 
@@ -35,12 +38,15 @@
 <script setup>
   import { reactive, ref } from "vue"
   import { useRouter } from "vue-router"
+  import { useAuthStore } from "@/stores/authStore"
 
+
+  const authStore = useAuthStore()
   const active = ref("job")
   const router = useRouter()
 
   const user = reactive({
-    name: "Admin"
+    name: authStore.user?.name
   })
 
   const menus = [
@@ -49,6 +55,11 @@
     { name: "candidates", label: "候选人管理" },
     { name: "staff", label: "员工后台" }
   ]
+
+  const onLogoutClick = () => {
+    authStore.clear()
+    router.push({ name: "login" })
+  }
 </script>
 
 <style scoped>
@@ -95,10 +106,15 @@
   }
 
   .avatar {
-    width: 34px;
-    height: 34px;
+    width: 20px;
+    height: 20px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #4bb6ff, #1f8fff);
+  }
+
+  .avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
   .name {
@@ -112,6 +128,8 @@
     display: flex;
     position: relative;
     z-index: 1;
+    overflow: hidden;
+    min-height: 0;
   }
 
   .sidebar {
@@ -163,11 +181,23 @@
     flex: 1;
     display: flex;
     flex-direction: column;
+    overflow: hidden;
   }
 
   .content {
     flex: 1;
     padding: 26px;
     color: #2f86b8;
+    overflow-y: auto;
+    height: 0;
+  }
+
+  .logout-btn {
+    font-size: 14px;
+    color: #1f8fff;
+    font-weight: 500;
+    background-color: #ffffff;
+    cursor: pointer;
+    border-radius: 12px;
   }
 </style>

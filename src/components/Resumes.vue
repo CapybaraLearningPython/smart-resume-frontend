@@ -17,9 +17,7 @@
           }}</el-button>
       </div>
     </div>
-    <div class="list" v-else>
-      <div class="empty">暂无简历，上传简历并解析后可创建候选人</div>
-    </div>
+    <div v-else class="empty">暂无简历，上传简历并解析后可创建候选人</div>
 
     <el-upload :auto-upload="true" :show-file-list="false" :http-request="onUploadResume">
       <el-button class="upload-btn">上传简历</el-button>
@@ -30,51 +28,51 @@
       <div class="form">
         <div class="row">
           <div class="label">申请职位</div>
-          <el-select v-model="form.position_id" placeholder="请选择职位">
+          <el-select v-model="forms[current_resume_id]!.position_id" placeholder="请选择职位">
             <el-option v-for="p in positions.positions" :label="p.title" :value="p.id" />
           </el-select>
         </div>
 
         <div class="row">
           <div class="label">姓名</div>
-          <el-input v-model="(form.resume_data.name as string | null)" />
+          <el-input v-model="(forms[current_resume_id]!.resume_data.name as string | null)" />
         </div>
 
         <div class="row">
           <div class="label">性别</div>
-          <el-input v-model="(form.resume_data.gender as string | null)" />
+          <el-input v-model="(forms[current_resume_id]!.resume_data.gender as string | null)" />
         </div>
 
         <div class="row">
           <div class="label">生日</div>
-          <el-input v-model="(form.resume_data.birthday as string | null)" />
+          <el-input v-model="(forms[current_resume_id]!.resume_data.birthday as string | null)" />
         </div>
 
         <div class="row">
           <div class="label">邮箱</div>
-          <el-input v-model="(form.resume_data.email as string | null)" />
+          <el-input v-model="(forms[current_resume_id]!.resume_data.email as string | null)" />
         </div>
 
         <div class="row">
           <div class="label">电话</div>
-          <el-input v-model="(form.resume_data.tel as string | null)" />
+          <el-input v-model="(forms[current_resume_id]!.resume_data.tel as string | null)" />
         </div>
 
         <div class="row">
           <div class="label">教育背景</div>
-          <el-select v-model="form.resume_data.education_background" placeholder="请选择职位">
+          <el-select v-model="forms[current_resume_id]!.resume_data.education_background" placeholder="请选择职位">
             <el-option v-for="d in ['大专', '学士', '硕士', '博士']" :label="d" :value="d" />
           </el-select>
-          <el-input v-model="(form.resume_data.education_background as string | null)" />
         </div>
       </div>
 
       <div class="row">
         <div class="label">工作经验</div>
         <el-button class="add-btn" @click="onAddClick('工作经验')">新增工作经验</el-button>
-        <div v-if="form.resume_data.work_experience?.length">
-          <div v-for="(e, index) in form.resume_data.work_experience">
-            <el-input type="textarea" :rows="10" v-model="(form.resume_data.work_experience as string[])[index]" />
+        <div v-if="forms[current_resume_id]!.resume_data.work_experience?.length">
+          <div v-for="(e, index) in forms[current_resume_id]!.resume_data.work_experience">
+            <el-input type="textarea" :rows="10"
+              v-model="(forms[current_resume_id]!.resume_data.work_experience as string[])[index]" />
           </div>
         </div>
       </div>
@@ -82,9 +80,10 @@
       <div class="row">
         <div class="label">项目经验</div>
         <el-button class="add-btn" @click="onAddClick('项目经验')">新增项目经验</el-button>
-        <div v-if="form.resume_data.project_experience?.length">
-          <div v-for="(e, index) in form.resume_data.project_experience">
-            <el-input type="textarea" :rows="10" v-model="(form.resume_data.project_experience as string[])[index]" />
+        <div v-if="forms[current_resume_id]!.resume_data.project_experience?.length">
+          <div v-for="(e, index) in forms[current_resume_id]!.resume_data.project_experience">
+            <el-input type="textarea" :rows="10"
+              v-model="(forms[current_resume_id]!.resume_data.project_experience as string[])[index]" />
           </div>
         </div>
       </div>
@@ -92,21 +91,24 @@
       <div class="row">
         <div class="label">拥有技能</div>
         <el-button class="add-btn" @click="onAddClick('技能')">新增拥有技能</el-button>
-        <div v-if="form.resume_data.skills?.length">
-          <div v-for="(e, index) in form.resume_data.skills">
-            <el-input type="textarea" :rows="4" v-model="(form.resume_data.skills as string[])[index]" />
+        <div v-if="forms[current_resume_id]!.resume_data.skills?.length">
+          <div v-for="(e, index) in forms[current_resume_id]!.resume_data.skills">
+            <el-input type="textarea" :rows="4"
+              v-model="(forms[current_resume_id]!.resume_data.skills as string[])[index]" />
           </div>
         </div>
       </div>
 
       <div class="row">
         <div class="label">自我评价</div>
-        <el-input type="textarea" :rows="10" v-model="(form.resume_data.self_evaluation as string | null)" />
+        <el-input type="textarea" :rows="10"
+          v-model="(forms[current_resume_id]!.resume_data.self_evaluation as string | null)" />
       </div>
 
       <div class="row">
         <div class="label">其他信息</div>
-        <el-input type="textarea" :rows="10" v-model="(form.resume_data.other_information as string | null)" />
+        <el-input type="textarea" :rows="10"
+          v-model="(forms[current_resume_id]!.resume_data.other_information as string | null)" />
       </div>
 
 
@@ -137,6 +139,7 @@
   import { ElButton, ElInput, ElMessage, ElSelect } from "element-plus"
   import positionRequest from "@/request/positionRequest"
   import type { Position } from "@/request/interfaces/positionInterfaces"
+  import { useRouter } from "vue-router"
 
   const positions = ref<Record<"positions", Position[]>>({ "positions": [] })
   const editorTitle = ref("")
@@ -146,43 +149,10 @@
   const dialogVisible = ref(false)
   const buttonStore = useButtonStore()
   const resumes = ref<interfaces.GetResumeListResponse>({ "resumes": [] })
-  const parsed_resume = ref<interfaces.GetParsedResumeResponse>({
-    task_id: "",
-    resume_id: "",
-    status: "pending",
-    result: ""
-  })
-  const organized_resume = ref<interfaces.GetOrganizedResumeResponse>({
-    name: "",
-    gender: "",
-    birthday: "",
-    email: "",
-    tel: "",
-    work_experience: [],
-    project_experience: [],
-    skills: [],
-    self_evaluation: "",
-    other_information: "",
-    education_background: "",
-  })
+  const parsed_resume = ref<Record<string, interfaces.GetParsedResumeResponse>>({})
+  const organized_resume = ref<Record<string, interfaces.GetOrganizedResumeResponse>>({})
 
-  const form = reactive<interfaces.CreateCandidateRequest>({
-    position_id: "",
-    resume_id: "",
-    resume_data: {
-      name: "",
-      gender: "",
-      birthday: "",
-      email: "",
-      tel: "",
-      work_experience: [],
-      project_experience: [],
-      skills: [],
-      self_evaluation: "",
-      other_information: "",
-      education_background: "",
-    }
-  })
+  const forms = reactive<Record<string, interfaces.CreateCandidateRequest>>({})
 
   const addForm = reactive({
     content: ""
@@ -198,13 +168,13 @@
   const onAddExpClick = () => {
     editVisible.value = false
     if (editingField.value == "工作经验") {
-      (form.resume_data.work_experience as string[] ?? []).push(addForm.content)
+      (forms[current_resume_id.value]!.resume_data.work_experience as string[] ?? []).push(addForm.content)
     }
     if (editingField.value == "项目经验") {
-      (form.resume_data.project_experience as string[] ?? []).push(addForm.content)
+      (forms[current_resume_id.value]!.resume_data.project_experience as string[] ?? []).push(addForm.content)
     }
     if (editingField.value == "技能") {
-      (form.resume_data.skills as string[] ?? []).push(addForm.content)
+      (forms[current_resume_id.value]!.resume_data.skills as string[] ?? []).push(addForm.content)
     }
     ElMessage.success("添加成功！")
   }
@@ -218,18 +188,18 @@
       let isParsed = false
       const timer = setInterval(async () => {
         if (!isParsed) {
-          const poll_parsed_response = await candidateRequest.getParsedResume(resume_id)
-          if (poll_parsed_response.result != "pending") {
+          const pollParsedResponse = await candidateRequest.getParsedResume(resume_id)
+          if (pollParsedResponse.result != "pending") {
             isParsed = true
-            parsed_resume.value = poll_parsed_response as interfaces.GetParsedResumeResponse
+            parsed_resume.value[resume_id] = pollParsedResponse as interfaces.GetParsedResumeResponse
             buttonStore.updateButtons(resume_id, "整理中", true)
-            await candidateRequest.organizeResume({ "raw_resume": parsed_resume.value.result!, "resume_id": resume_id })
+            await candidateRequest.organizeResume({ "raw_resume": parsed_resume.value[resume_id]!.result!, "resume_id": resume_id })
           }
           return
         }
-        const poll_organized_response = await candidateRequest.getOrganizedResume(resume_id)
-        if (!("result" in poll_organized_response)) {
-          organized_resume.value = poll_organized_response
+        const pollOrganizedResponse = await candidateRequest.getOrganizedResume(resume_id)
+        if (!("result" in pollOrganizedResponse)) {
+          organized_resume.value[resume_id] = pollOrganizedResponse
           buttonStore.updateButtons(resume_id, "创建候选人", false)
           clearInterval(timer)
         }
@@ -238,26 +208,31 @@
 
     if (buttonStore.buttonStatus[resume_id]?.name == "创建候选人") {
       dialogVisible.value = true
-      getOrganizedResult(organized_resume.value, resume_id)
+      getOrganizedResult(organized_resume.value[resume_id]!, resume_id)
+      console.log(forms)
     }
 
   }
 
   const getOrganizedResult = async (resume: interfaces.GetOrganizedResumeResponse, resume_id: string) => {
-    console.log(resume)
-    form.position_id = ""
-    form.resume_id = resume_id
-    form.resume_data.name = resume.name
-    form.resume_data.gender = resume.gender
-    form.resume_data.birthday = resume.birthday
-    form.resume_data.email = resume.email
-    form.resume_data.tel = resume.tel
-    form.resume_data.work_experience = (resume.work_experience ?? []).map(item => JSON.stringify(item, null, 2))
-    form.resume_data.project_experience = (resume.project_experience ?? []).map(item => JSON.stringify(item, null, 2))
-    form.resume_data.skills = (resume.skills ?? []).map(item => JSON.stringify(item, null, 2))
-    form.resume_data.self_evaluation = resume.self_evaluation
-    form.resume_data.other_information = resume.other_information
-    form.resume_data.education_background = resume.education_background
+    forms[resume_id] =
+    {
+      position_id: "",
+      resume_id: resume_id,
+      resume_data: {
+        name: resume.name,
+        gender: resume.gender,
+        birthday: resume.birthday,
+        email: resume.email,
+        tel: resume.tel,
+        work_experience: (resume.work_experience ?? []).map(item => JSON.stringify(item, null, 2)),
+        project_experience: (resume.project_experience ?? []).map(item => JSON.stringify(item, null, 2)),
+        skills: (resume.skills ?? []).map(item => JSON.stringify(item, null, 2)),
+        self_evaluation: resume.self_evaluation,
+        other_information: resume.other_information,
+        education_background: resume.education_background,
+      }
+    }
   }
 
   const getResumeList = async () => {
@@ -283,27 +258,27 @@
 
   const onSaveCandidateClick = async () => {
     try {
-      form.resume_data.work_experience = form.resume_data.work_experience?.map(item => JSON.parse(item as string)) as Record<string, any>[]
+      forms[current_resume_id.value]!.resume_data.work_experience = forms[current_resume_id.value]!.resume_data.work_experience?.map(item => JSON.parse(item as string)) as Record<string, any>[]
     } catch (err) {
       ElMessage.error("工作经历板块格式有误，请检查无误后再提交！")
       return
     }
     try {
-      form.resume_data.project_experience = form.resume_data.project_experience?.map(item => JSON.parse(item as string)) as Record<string, any>[]
+      forms[current_resume_id.value]!.resume_data.project_experience = forms[current_resume_id.value]!.resume_data.project_experience?.map(item => JSON.parse(item as string)) as Record<string, any>[]
     } catch (err) {
       ElMessage.error("项目经历板块格式有误，请检查无误后再提交！")
       return
     }
     try {
-      form.resume_data.skills = form.resume_data.skills?.map(item => JSON.parse(item as string)) as Record<string, any>[]
+      forms[current_resume_id.value]!.resume_data.skills = forms[current_resume_id.value]!.resume_data.skills?.map(item => JSON.parse(item as string)) as Record<string, any>[]
     } catch (err) {
       ElMessage.error("技能板块格式有误，请检查无误后再提交！")
       return
     }
 
-    form.resume_id = current_resume_id.value
-    await candidateRequest.createCandidate(form)
-    ElMessage.success("候选人创建成功！")
+    forms[current_resume_id.value]!.resume_id = current_resume_id.value
+    await candidateRequest.createCandidate(forms[current_resume_id.value]!)
+    ElMessage.success("候选人创建成，请前往候选人界面查看！")
     await getResumeList()
     dialogVisible.value = false
   }
@@ -317,6 +292,7 @@
 <style scoped>
   .card {
     width: 100%;
+    height: 100%;
     background: rgba(255, 255, 255, 0.75);
     backdrop-filter: blur(20px);
     border: 1px solid rgba(120, 190, 255, 0.25);
@@ -334,6 +310,8 @@
   }
 
   .list {
+    flex: 1;
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -433,9 +411,12 @@
   }
 
   .empty {
+    display: flex;
     width: 100%;
+    height: 100%;
     padding: 40px 0;
-    text-align: center;
+    align-items: center;
+    justify-content: center;
     color: #999;
     font-size: 14px;
   }
