@@ -62,6 +62,18 @@ interface HandleApplicationRequest {
   candidate_id: string;
 }
 
+interface SetInterviewResultRequest {
+  candidate_id: string;
+  interview_id: string;
+  feedback: string;
+  result: string;
+}
+
+interface UpdateCandidateStatusRequest {
+  candidate_id: string;
+  status: string;
+}
+
 //////////////////////////////////// Responses ////////////////////////////////////
 interface SaveResumeResponse {
   id: string;
@@ -112,6 +124,8 @@ interface GetParsedResumeResponse {
 }
 
 export type {
+  UpdateCandidateStatusRequest,
+  SetInterviewResultRequest,
   GetResumeListResponse,
   OrganizingResume,
   ParseResumeRequest,

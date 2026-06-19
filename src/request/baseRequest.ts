@@ -31,14 +31,9 @@ class BaseRequestClient {
         const detail = error.response?.data?.detail;
         console.log("error:", detail);
         const authStore = useAuthStore();
-        console.log("authStore.refreshToken:", authStore.refreshToken);
-        console.log(
-          "localStorage refreshToken:",
-          localStorage.getItem("REFRESH_TOKEN"),
-        );
         switch (detail) {
           default:
-            ElMessage.error("请求失败");
+            ElMessage.error(detail || "请求失败");
             return Promise.reject(error);
           case "Not authenticated":
             authStore.clear();

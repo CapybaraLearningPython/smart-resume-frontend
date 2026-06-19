@@ -15,7 +15,8 @@
 
                     <div class="score">
                         <span class="label">综合得分</span>
-                        <span class="value">{{ item.score?.overall_score ?? "暂无" }}/10</span>
+                        <span class="value">{{ item.score?.overall_score ? `${item.score?.overall_score}/10` : "暂无"
+                        }}</span>
                         <span class="info-icon" @click="openDialog(item)">i</span>
 
                         <div class="tooltip">
@@ -46,27 +47,30 @@
                         <span class="value-completed" v-else>放弃入职</span>
                         <span class="info-icon"
                             v-if="item.status == '待面试' || item.status == '面试通过' || item.status == '面试未通过'"
-                            @mouseenter="onInterviewDetailEnter(item.id)">i</span>
+                            @click="onInterviewDetailClick(item)" @mouseenter="onInterviewDetailEnter(item.id)">i</span>
                         <div class="tooltip">
-                            <div>面试官：{{ currentInterview?.interviewer.name }}</div>
-                            <div>面试时间：{{ currentInterview?.scheduled_at }}</div>
-                            <div v-if="currentInterview?.result == 'PENDING'">面试结果：待定</div>
-                            <div v-else-if="currentInterview?.result == 'PASSED'">面试结果：已通过</div>
-                            <div v-else>面试结果：未通过</div>
+                            <div>面试官：{{ currentInterview?.interviewer.name ?? "待定" }}</div>
+                            <div>面试时间：{{ currentInterview?.scheduled_at ?? "待定" }}</div>
+                            <div class="hover" v-if="currentInterview?.result == 'PENDING'">面试结果：待定</div>
+                            <div class="hover" v-else-if="currentInterview?.result == 'PASSED'">面试结果：已通过</div>
+                            <div class="hover" v-else>面试结果：未通过</div>
                             <div class="split"></div>
-                            <div>面试反馈：{{ currentInterview?.feedback || '尚无反馈' }}</div>
+                            <div class="hover">面试反馈：{{ currentInterview?.feedback || '暂无' }}</div>
                         </div>
                     </div>
                 </div>
-
-                <el-button :disabled="buttonStore.buttonStatus[item.id]?.isDisabled" class="ai-btn"
-                    @click="onAIScoreClick(item)"> {{ buttonStore.buttonStatus[item.id]?.name
-                    }}</el-button>
+                <div>
+                    <el-button class="ai-btn" @click="onUpdateStatusClick(item)">修改状态</el-button>
+                    <el-button :disabled="buttonStore.buttonStatus[item.id]?.isDisabled" class="ai-btn"
+                        @click="onAIScoreClick(item)"> {{ buttonStore.buttonStatus[item.id]?.name
+                        }}</el-button>
+                </div>
             </div>
         </div>
         <div v-else class="empty">暂无候选人，请先前往简历解析页面并创建候选人</div>
     </div>
-    <el-dialog v-model="dialogVisible" title="候选人评分详情" width="560px" append-to-body style="border-radius: 12px;">
+    <el-dialog :close-on-click-modal="false" :close-on-press-escape="false" v-model="dialogVisible" title="候选人评分详情"
+        width="560px" append-to-body style="border-radius: 12px;">
         <div v-if="currentItem" class="dialog">
 
             <div class="header">
@@ -127,15 +131,86 @@
             </div>
         </div>
     </el-dialog>
+    <el-dialog :close-on-click-modal="false" :close-on-press-escape="false" v-model="interviewVisible" title="候选人面试详情"
+        width="560px" append-to-body style="border-radius: 12px;">
+        <div class="dialog">
+
+            <div class="header">
+                <div class="name">{{ currentItem?.name }}</div>
+                <div class="meta">{{ currentItem?.position.title }}</div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="section">
+                <div class="title">面试官</div>
+                <div class="text">{{ currentInterview?.interviewer.name ?? "待定" }}</div>
+            </div>
+
+            <div class="section">
+                <div class="title">面试时间</div>
+                <div class="text">{{ currentInterview?.scheduled_at ?? "待定" }}</div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="section">
+                <div class="title">面试反馈</div>
+                <div class="text">{{ currentInterview?.feedback ?? "暂无" }}</div>
+            </div>
+        </div>
+        <template #footer>
+            <el-button class="confirm-btn" @click="onSetResultClick">设定面试结果</el-button>
+        </template>
+    </el-dialog>
+    <el-dialog title="设定面试结果" width="560px" append-to-body style="border-radius: 12px;" v-model="editVisible"
+        :close-on-click-modal="false" :close-on-press-escape="false">
+        <div class="interview-result-row">
+            <div class="interview-result-label">面试结果</div>
+            <el-select v-model="resultForm.result" placeholder="请选择面试结果">
+                <el-option label="待定" value="PENDING" />
+                <el-option label="已通过" value="PASSED" />
+                <el-option label="未通过" value="FAILED" />
+            </el-select>
+        </div>
+        <div class="interview-result-row">
+            <div class="interview-result-label">面试反馈</div>
+            <el-input v-model="resultForm.feedback" type="textarea" :rows="10" />
+        </div>
+        <template #footer>
+            <el-button class="cancel-btn" @click="editVisible = false">取消</el-button>
+            <el-button class="confirm-btn" @click="onSaveResult">保存</el-button>
+        </template>
+    </el-dialog>
+    <el-dialog title="更新候选人状态" width="560px" append-to-body style="border-radius: 12px;" v-model="statusVisible"
+        :close-on-click-modal="false" :close-on-press-escape="false">
+        <div class="interview-result-row">
+            <div class="interview-result-label">候选人状态</div>
+            <el-select v-model="statusForm.status" placeholder="请选择状态">
+                <el-option label="已入职" value="已入职" />
+                <el-option label="放弃入职" value="已拒绝" />
+            </el-select>
+        </div>
+        <template #footer>
+            <el-button class="cancel-btn" @click="editVisible = false">取消</el-button>
+            <el-button class="confirm-btn" @click="onSaveStatusClick">保存</el-button>
+        </template>
+    </el-dialog>
 </template>
 
 <script setup lang="ts">
-    import { ref, onMounted } from "vue"
+    import { ref, onMounted, reactive } from "vue"
     import candidateRequest from "@/request/candidateRequest"
     import * as interfaces from "@/request/interfaces/candidateInterfaces"
     import { useButtonStore } from "@/stores/buttonStore"
     import type { GeneralResponse } from "@/request/interfaces/generalResponseInterface"
+    import { ElMessage } from "element-plus"
 
+    const statusForm = reactive<interfaces.UpdateCandidateStatusRequest>({
+        candidate_id: "",
+        status: "",
+    })
+    const statusVisible = ref(false)
     const candidateKeys: Partial<Record<(keyof interfaces.CreateCandidateResponse), string>> = {
         "name": "姓名",
         "gender": "性别",
@@ -152,7 +227,8 @@
     const buttonStore = useButtonStore()
     const currentItem = ref<interfaces.CreateCandidateResponse>()
     const currentInterview = ref<interfaces.GetInterviewResponse | null>(null)
-
+    const interviewVisible = ref(false)
+    const editVisible = ref(false)
     const interview = ref<interfaces.GetInterviewResponse | GeneralResponse | null>(null)
 
     const openDialog = (item: interfaces.CreateCandidateResponse) => {
@@ -164,11 +240,48 @@
 
     const candidateData = ref<interfaces.GetCandidateListResponse>({ "candidates": [] })
 
-    const onInterviewDetailClick = async (id: string) => {
-        const response = await candidateRequest.getInterview(id)
+    const onInterviewDetailClick = async (item: interfaces.CreateCandidateResponse) => {
+        interviewVisible.value = true
+        currentItem.value = item
+        const response = await candidateRequest.getInterview(item.id)
         if (!("result" in response)) {
             interview.value = response
         }
+    }
+
+    const resultForm = reactive<interfaces.SetInterviewResultRequest>({
+        "interview_id": "",
+        "candidate_id": "",
+        "feedback": "",
+        "result": "",
+    })
+
+    const onSetResultClick = async () => {
+        editVisible.value = true
+        resultForm.feedback = ""
+        resultForm.result = ""
+    }
+
+    const onSaveResult = async () => {
+        resultForm.candidate_id = currentItem.value!.id
+        resultForm.interview_id = currentInterview.value!.id
+        await candidateRequest.setInterviewResult(resultForm)
+        editVisible.value = false
+        candidateData.value = await candidateRequest.getCandidateList()
+        ElMessage.success("面试结果设置成功！")
+    }
+
+    const onUpdateStatusClick = async (item: interfaces.CreateCandidateResponse) => {
+        currentItem.value = item
+        statusVisible.value = true
+    }
+
+    const onSaveStatusClick = async () => {
+        statusForm.candidate_id = currentItem.value!.id
+        await candidateRequest.updateCandidateStatus(statusForm)
+        statusVisible.value = false
+        candidateData.value = await candidateRequest.getCandidateList()
+        ElMessage.success("候选人状态更新成功！")
     }
 
     onMounted(async () => {
@@ -494,6 +607,39 @@
     .sub {
         font-size: small;
         margin-bottom: 10px;
+    }
+
+    .cancel-btn {
+        height: 36px;
+        padding: 0 14px;
+        border: none;
+        border-radius: 12px;
+        background: rgba(120, 120, 120, 0.1);
+        color: #666;
+        margin-right: 8px;
+        cursor: pointer;
+    }
+
+    .confirm-btn {
+        height: 36px;
+        padding: 0 14px;
+        border: none;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #4bb6ff, #1f8fff);
+        color: #fff;
+        cursor: pointer;
+    }
+
+    .interview-result-row {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .interview-result-label {
+        margin-top: 10px;
+        font-size: 12px;
+        color: #6fa9c9;
     }
 
 </style>

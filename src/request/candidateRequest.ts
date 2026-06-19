@@ -81,7 +81,23 @@ const getResuemeList = async (
   return await base.get(path);
 };
 
+const setInterviewResult = async (
+  data: interfaces.SetInterviewResultRequest,
+): Promise<GeneralResponse> => {
+  const path = "/candidate/set_interview_result";
+  return await base.patch(path, data);
+};
+
+const updateCandidateStatus = async (
+  data: interfaces.UpdateCandidateStatusRequest,
+): Promise<GeneralResponse> => {
+  const path = "/candidate/update_status";
+  return await base.patch(path, data);
+};
+
 export default {
+  updateCandidateStatus,
+  setInterviewResult,
   getResuemeList,
   uploadResume,
   parseResume,
