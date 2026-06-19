@@ -1,6 +1,7 @@
 <template>
     <div class="card">
         <div class="card-title">候选人列表</div>
+        <div class="sub">刷新页面以获取最新候选人状态</div>
 
         <div class="list" v-if="candidateData.candidates?.length">
             <div v-for="item in candidateData.candidates" :key="item.id" class="item">
@@ -14,7 +15,7 @@
 
                     <div class="score">
                         <span class="label">综合得分</span>
-                        <span class="value">{{ item.score?.overall_score ?? "暂无" }}</span>
+                        <span class="value">{{ item.score?.overall_score ?? "暂无" }}/10</span>
                         <span class="info-icon" @click="openDialog(item)">i</span>
 
                         <div class="tooltip">
@@ -29,6 +30,31 @@
                             <div class="hover">总结：{{ item.score?.summary ?? "暂无" }}</div>
                             <div class="hover">优势：{{ item.score?.strengths ?? "暂无" }}</div>
                             <div class="hover">劣势：{{ item.score?.weaknesses ?? "暂无" }}</div>
+                        </div>
+
+                        <span class="label">｜</span>
+                        <span class="label">状态 </span>
+                        <span class="value" v-if="item.status == '已投递'">已投递</span>
+                        <span class="value-completed" v-else-if="item.status == 'AI筛选失败'">初筛不通过</span>
+                        <span class="value" v-else-if="item.status == 'AI筛选成功'">初筛通过</span>
+                        <span class="value" v-else-if="item.status == '待面试'">待面试</span>
+                        <span class="value-completed" v-else-if="item.status == '拒绝面试'">拒绝面试</span>
+                        <span class="value" v-else-if="item.status == '待安排面试'">待安排面试</span>
+                        <span class="value" v-else-if="item.status == '面试通过'">面试通过</span>
+                        <span class="value-completed" v-else-if="item.status == '面试未通过'">面试不通过</span>
+                        <span class="value-hired" v-else-if="item.status == '已入职'">已入职</span>
+                        <span class="value-completed" v-else>放弃入职</span>
+                        <span class="info-icon"
+                            v-if="item.status == '待面试' || item.status == '面试通过' || item.status == '面试未通过'"
+                            @mouseenter="onInterviewDetailEnter(item.id)">i</span>
+                        <div class="tooltip">
+                            <div>面试官：{{ currentInterview?.interviewer.name }}</div>
+                            <div>面试时间：{{ currentInterview?.scheduled_at }}</div>
+                            <div v-if="currentInterview?.result == 'PENDING'">面试结果：待定</div>
+                            <div v-else-if="currentInterview?.result == 'PASSED'">面试结果：已通过</div>
+                            <div v-else>面试结果：未通过</div>
+                            <div class="split"></div>
+                            <div>面试反馈：{{ currentInterview?.feedback || '尚无反馈' }}</div>
                         </div>
                     </div>
                 </div>
@@ -99,8 +125,6 @@
                     <br><br>
                 </div>
             </div>
-
-
         </div>
     </el-dialog>
 </template>
@@ -110,6 +134,7 @@
     import candidateRequest from "@/request/candidateRequest"
     import * as interfaces from "@/request/interfaces/candidateInterfaces"
     import { useButtonStore } from "@/stores/buttonStore"
+    import type { GeneralResponse } from "@/request/interfaces/generalResponseInterface"
 
     const candidateKeys: Partial<Record<(keyof interfaces.CreateCandidateResponse), string>> = {
         "name": "姓名",
@@ -126,6 +151,9 @@
     }
     const buttonStore = useButtonStore()
     const currentItem = ref<interfaces.CreateCandidateResponse>()
+    const currentInterview = ref<interfaces.GetInterviewResponse | null>(null)
+
+    const interview = ref<interfaces.GetInterviewResponse | GeneralResponse | null>(null)
 
     const openDialog = (item: interfaces.CreateCandidateResponse) => {
         currentItem.value = item
@@ -135,6 +163,13 @@
     const dialogVisible = ref(false)
 
     const candidateData = ref<interfaces.GetCandidateListResponse>({ "candidates": [] })
+
+    const onInterviewDetailClick = async (id: string) => {
+        const response = await candidateRequest.getInterview(id)
+        if (!("result" in response)) {
+            interview.value = response
+        }
+    }
 
     onMounted(async () => {
         candidateData.value = await candidateRequest.getCandidateList()
@@ -164,6 +199,13 @@
         }, 2000);
     }
 
+    const onInterviewDetailEnter = async (id: string) => {
+        const response = await candidateRequest.getInterview(id)
+        if ("interviewer_id" in response) {
+            currentInterview.value = response
+        }
+
+    }
 </script>
 
 <style scoped>
@@ -183,7 +225,7 @@
         font-size: 15px;
         font-weight: 500;
         color: #0b4f7a;
-        margin-bottom: 12px;
+        margin-bottom: 5px;
     }
 
     .list {
@@ -244,6 +286,18 @@
     .value {
         font-weight: 600;
         color: #1f8fff;
+        display: flex;
+        align-items: center;
+    }
+
+    .value-completed {
+        font-weight: 600;
+        color: #a8a8a8;
+    }
+
+    .value-hired {
+        font-weight: 600;
+        color: #90dc69;
     }
 
     .label {
@@ -435,6 +489,11 @@
         justify-content: center;
         color: #999;
         font-size: 14px;
+    }
+
+    .sub {
+        font-size: small;
+        margin-bottom: 10px;
     }
 
 </style>

@@ -1,3 +1,4 @@
+import type { Department } from "./staffInterfaces";
 //////////////////////////////////// General ////////////////////////////////////
 
 interface Position {
@@ -11,6 +12,17 @@ interface Position {
   salary_max: number;
   required_education: string;
   years_of_working: number;
+  department: Department;
 }
 
-export type { Position };
+//////////////////////////////////// Requests ////////////////////////////////////
+interface CreatePositionRequest {
+  position: Partial<Position>;
+}
+
+//////////////////////////////////// Responses ////////////////////////////////////
+interface CreatePositionResponse {
+  position: Position;
+}
+
+export type { Position, CreatePositionRequest, CreatePositionResponse };

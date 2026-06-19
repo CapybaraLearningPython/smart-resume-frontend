@@ -123,8 +123,8 @@
           <el-input type="textarea" :rows="10" v-model="addForm.content" />
         </div>
         <template #footer>
-          <button class="cancel-btn" @click="editVisible = false">取消</button>
-          <button class="confirm-btn" @click="onAddExpClick">确认添加</button>
+          <el-button class="cancel-btn" @click="editVisible = false">取消</el-button>
+          <el-button class="confirm-btn" @click="onAddExpClick">确认添加</el-button>
         </template>
       </el-dialog>
     </el-dialog>
@@ -139,7 +139,6 @@
   import { ElButton, ElInput, ElMessage, ElSelect } from "element-plus"
   import positionRequest from "@/request/positionRequest"
   import type { Position } from "@/request/interfaces/positionInterfaces"
-  import { useRouter } from "vue-router"
 
   const positions = ref<Record<"positions", Position[]>>({ "positions": [] })
   const editorTitle = ref("")

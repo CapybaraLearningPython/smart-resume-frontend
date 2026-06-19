@@ -82,6 +82,7 @@ interface CreateCandidateResponse extends OrganizingResume {
   position_id: string;
   position: Position;
   score: GetScoreResponse;
+  status: string;
 }
 
 interface GetOrganizedResumeResponse extends OrganizingResume {}
@@ -97,9 +98,10 @@ interface GetScoreResponse extends ScoringOutput {
 interface GetInterviewResponse {
   id: string;
   scheduled_at: string;
-  numbererviewer_id: string;
+  interviewer_id: string;
   feedback: string | null;
   result: string | null;
+  interviewer: StaffMember;
 }
 
 interface GetParsedResumeResponse {
